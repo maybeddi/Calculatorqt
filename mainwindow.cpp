@@ -44,7 +44,7 @@ void MainWindow::setupConnections()
     connect(ui->pushButtonMultiply,&QPushButton::clicked,
             this,[this](){onOperationClicked("*"); });
     connect(ui->pushButtonDivide,&QPushButton::clicked,
-            this,[this](){onOperationClicked(":"); });
+            this,[this](){onOperationClicked("/"); });
     connect(ui->pushButtonPercent,&QPushButton::clicked,
             this,[this](){onOperationClicked("%"); });
 
@@ -59,11 +59,11 @@ void MainWindow::setupConnections()
 }
 // реализация слотов
 void MainWindow::onDigitClicked(int digit){
-    double currentText = ui->lcdNumber->value(); // текущее состояние дисплея
-    if(currentText == "0"){
+    double currentNumber = ui->lcdNumber->value(); // текущее состояние дисплея
+    if(currentNumber = 0.0){
         ui->lcdNumber->display(digit);
     }else{
-        ui->lcdNumber->display(currentText + QString::number(digit));
+        ui->lcdNumber->display(QString::number(currentNumber) + QString::number(digit));
     }
     qDebug()<<"[DEBUG] Нажата цифра: " << digit;
 }
@@ -77,7 +77,7 @@ void MainWindow::onOperationClicked(const QString &op){
 }
 
 void MainWindow::onEqualsClicked(){
-    double secondValue = ui->lcdNumber->value;
+    double secondValue = ui->lcdNumber->value();
     double rezult = 0.0;
 
     if(currentOperation == "+"){
@@ -94,7 +94,7 @@ void MainWindow::onEqualsClicked(){
         }
         rezult = currentValue / secondValue;
     }else if (currentOperation == "%") {
-        result = currentValue * secondValue / 100.0;
+        rezult = currentValue * secondValue / 100.0;
     }else{
         qDebug() << "[WARNING] операция не нажата.";
     }
