@@ -59,86 +59,85 @@ void MainWindow::setupConnections()
 }
 // реализация слотов
 void MainWindow::onDigitClicked(int digit){
-    double currentNumber = ui->lcdNumber->value(); // текущее состояние дисплея
-    if(currentNumber = 0.0){
-        ui->lcdNumber->display(digit);
-    }else{
-        ui->lcdNumber->display(QString::number(currentNumber) + QString::number(digit));
+    if (newInput) {
+        displayString = QString::number(digit);
+        newInput = false;
+    } else {
+        if (displayString == "0") {
+            displayString = QString::number(digit);
+        } else if (displayString.length() < ui->lcdNumber->digitCount()) {
+            displayString += QString::number(digit);
+        }
     }
-    qDebug()<<"[DEBUG] Нажата цифра: " << digit;
+    ui->lcdNumber->display(displayString);
+
+    qDebug() << "[DEBUG] Нажата цифра:" << digit << "строка:" << displayString;
 }
 
 void MainWindow::onOperationClicked(const QString &op){
-    currentValue = ui->lcdNumber->value(); // текущее число на экране
-    currentOperation = op; //операция которую нажали
-    ui->lcdNumber->display(0);//очищаем экран для ввода второго числа
+    currentValue = displayString.toDouble();  // "12.5" -> 12.5, "12." -> 12.0
+    currentOperation = op;
+    newInput = true;                          // следующая цифра начнёт новое число
 
     qDebug() << "[DEBUG] Операция:" << op << "первое число:" << currentValue;
 }
 
 void MainWindow::onEqualsClicked(){
-    double secondValue = ui->lcdNumber->value();
+    double secondValue = displayString.toDouble();
     double rezult = 0.0;
 
-    if(currentOperation == "+"){
+    if (currentOperation == "+") {
         rezult = currentValue + secondValue;
-    }else if(currentOperation == "-"){
+    } else if (currentOperation == "-") {
         rezult = currentValue - secondValue;
-    }else if(currentOperation == "*"){
+    } else if (currentOperation == "*") {
         rezult = currentValue * secondValue;
-    }else if(currentOperation == "/"){
-        if (secondValue == 0.0){
-            ui->lcdNumber->display(0);
+    } else if (currentOperation == "/") {
+        if (secondValue == 0.0) {
+            displayString = "0";
+            ui->lcdNumber->display(displayString);
             qDebug() << "[Error] Деление на ноль!";
             return;
         }
         rezult = currentValue / secondValue;
-    }else if (currentOperation == "%") {
+    } else if (currentOperation == "%") {
         rezult = currentValue * secondValue / 100.0;
-    }else{
-        qDebug() << "[WARNING] операция не нажата.";
+    } else {
+        qDebug() << "[WARNING] Операция не нажата.";
+        return;
     }
 
-    ui->lcdNumber->display(rezult); // вывод результата операции на экран
-    currentValue = rezult; // сохраняем результат для цепочки вычислений
+    displayString = QString::number(rezult);  // результат в строку
+    ui->lcdNumber->display(displayString);
+    currentValue = rezult;
+    newInput = true;                          // после "=" новая цифра начинает новое число
+
+    qDebug() << "[DEBUG] Результат:" << rezult;
 }
 
 void MainWindow::onDeleteClicked(){
-    ui->lcdNumber->display(0);
-
+    displayString = "0";
     currentValue = 0.0;
     currentOperation = "";
+    newInput = true;
 
+    ui->lcdNumber->display(displayString);
     qDebug() << "[DEBUG] Очистили экран";
 }
 
 void MainWindow::onDotClicked(){
-    double currentNumber = ui->lcdNumber->value();
-
-    // Преобразуем в строку для проверки
-    QString currentText = QString::number(currentNumber, 'f', 10);
-
-    // Убираем лишние нули
-    while (currentText.endsWith('0') && currentText.contains('.')) {
-        currentText.chop(1);
-    }
-    if (currentText.endsWith('.')) {
-        currentText.chop(1);
-    }
-
-    // Проверяем, есть ли уже точка
-    if (currentText.contains('.')) {
-        qDebug() << "[DEBUG] Точка уже добавлена";
-        return;
-    }
-
-    // Добавляем точку
-    if (currentNumber == 0.0) {
-        ui->lcdNumber->display("0.");
+    if (newInput) {
+        displayString = "0.";
+        newInput = false;
     } else {
-        ui->lcdNumber->display(currentText + ".");
+        if (displayString.contains('.')) {
+            qDebug() << "[DEBUG] Точка уже добавлена";
+            return;
+        }
+        displayString += ".";
     }
+    ui->lcdNumber->display(displayString);
 
-    qDebug() << "[DEBUG] Добавлена точка";
+    qDebug() << "[DEBUG] Добавлена точка, строка:" << displayString;
 }
 
